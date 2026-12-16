@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="marbre" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".005 .008" numOctaves="4" seed="11"/>
+      <feColorMatrix values="0 0 0 0 .72  0 0 0 0 .42  0 0 0 0 .32  1.3 0 0 0 -.5"/>
+    </filter>
+    <filter id="plis" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="turbulence" baseFrequency=".03 .04" numOctaves="2" seed="5"/>
+      <feColorMatrix values="0 0 0 0 .6  0 0 0 0 .36  0 0 0 0 .28  -6 0 0 0 .3"/>
+    </filter>
+    <filter id="pores" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="2" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .42  0 0 0 0 .24  0 0 0 0 .18  0 0 0 1.8 -1.02"/>
+    </filter>
+    <filter id="bord" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="80"/>
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#ecc9ae"/>
+  <rect width="1600" height="1000" filter="url(#marbre)"/>
+  <rect width="1600" height="1000" filter="url(#plis)"/>
+  <rect width="1600" height="1000" filter="url(#pores)"/>
+  <g filter="url(#bord)">
+    <ellipse cx="1040" cy="470" rx="116" ry="94" fill="#94644a" opacity=".38"/>
+    <ellipse cx="1050" cy="462" rx="68" ry="54" fill="#5a3324" opacity=".8"/>
+  </g>
+</svg>

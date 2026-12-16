@@ -1,0 +1,680 @@
+{
+  "id": "skinlensEvenemt1",
+  "name": "SkinLens · 1. Parcours d’une analyse",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 1. Parcours d’une analyse\n**Soumise** (le patient envoie une photo) : le modèle l’analyse ; en panne, nouvel essai après 1 min, puis le workflow 2 relance toutes les 10 min.\n**Analysée** : confiée au praticien le moins chargé ; mélanome suspecté ou doute : e-mail immédiat.\n**Validée** : le patient est prévenu, sans le diagnostic.\nÉvénements signés HMAC-SHA256 : un faux est rejeté.",
+        "height": 220,
+        "width": 760
+      },
+      "id": "f7993c02-f32e-48fb-921c-ba19a62b97ae",
+      "name": "Note 4dd1f7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -520
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "skinlens",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "7bc68684-f906-4413-a465-a6bfdb0d91be",
+      "name": "Événement de Django",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "4f2b7c1e-6a51-4d6b-9a3e-2c8f0d5b7a91"
+    },
+    {
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ JSON.stringify($json.body) }}",
+        "dataPropertyName": "signature_attendue",
+        "secret": "={{ $env.SKINLENS_SECRET }}",
+        "encoding": "hex"
+      },
+      "id": "55956bb4-17e0-44fc-8a6b-c2bb06ead30e",
+      "name": "Signature attendue",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "e02d654a-a657-474b-a22c-1cb651471f97",
+              "leftValue": "={{ $json.headers['x-skinlens-signature'] }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "={{ $json.signature_attendue }}"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "79e6a5bc-9140-4642-9448-a53b873789db",
+      "name": "Signature valide ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "Signature invalide."
+      },
+      "id": "fc252c98-2597-49f0-83a9-f8a3287cdce1",
+      "name": "Rejeter",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        660,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "21a59286-13a0-43f7-8c05-6c1ff54505f8",
+      "name": "Lire l’événement",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "b6a37db9-7309-42e8-9372-dd2813a27478",
+                    "leftValue": "={{ $json.evenement }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "analyse.soumise"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Soumise"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "1cee0231-2c24-4bf6-8c85-76fb25d3cc61",
+                    "leftValue": "={{ $json.evenement }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "analyse.analysee"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Analysée"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "d8bdfb81-9e82-460c-abd6-8b7d7b55477d",
+                    "leftValue": "={{ $json.evenement }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "rightValue": "analyse.validee"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Validée"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "56790a69-42c0-42f8-a2a6-0f298ddff2c2",
+      "name": "Étape",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/analyses/{{ $json.analyse }}/analyser/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "16634cea-ad58-4fa8-8960-da7b7be85bba",
+      "name": "Analyser",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "744f9be2-0afa-47a3-906b-db5f56ed1f7e",
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              },
+              "rightValue": 500
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f55c89ea-22db-4e40-8ea0-af7f162672d3",
+      "name": "Modèle en panne ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "341d6e8a-1e70-458e-817d-2e3b0048d169",
+      "name": "Attendre 1 min",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        -260
+      ],
+      "webhookId": "9b0e3c52-1d7f-4c1e-8f43-6a2d9e7b1c08"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/analyses/{{ $('Lire l’événement').item.json.analyse }}/analyser/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "26d81096-3237-4aeb-afd8-d26a64e2afc9",
+      "name": "Nouvel essai",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1780,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/analyses/{{ $json.analyse }}/affecter/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "7aa638e0-fede-47ae-bef7-bbeb5a53d8c3",
+      "name": "Affecter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "0b8168ba-3432-4c45-9abb-2fe25f6dd055",
+              "leftValue": "={{ $json.body.prioritaire }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c2d9cb7-f0b2-4f83-8d7e-3ca70f44df10",
+      "name": "Prioritaire ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1340,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "587f667d-eb83-45b2-9dc6-77b7974dff95",
+      "name": "Message au praticien",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3c77fe2b-d30f-48ef-b43f-efbf2ac28c4a",
+      "name": "Message à envoyer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/notifications/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ type: $json.type, cle: $json.cle, destinataires: $json.destinataires, sujet: $json.sujet }) }}"
+      },
+      "id": "1172f4d4-e891-4c2b-b059-e7d50bd29eeb",
+      "name": "Réserver",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2000,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cd146bfc-9e4b-436a-9e0f-8966323e035a",
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 201
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "515033b5-1803-4976-8ad9-a48c7555edb5",
+      "name": "Pas encore parti ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "SkinLens <notifications@skinlens.tn>",
+        "toEmail": "={{ $('Message à envoyer').item.json.destinataires.join(', ') }}",
+        "subject": "={{ $('Message à envoyer').item.json.sujet }}",
+        "emailFormat": "text",
+        "text": "={{ $('Message à envoyer').item.json.texte }}\n\n{{ $('Message à envoyer').item.json.lien }}\n\n-- \nSkinLens, aide au triage des lésions cutanées. Message automatique.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "93bd8385-9090-4bb6-842a-0c68fea769cf",
+      "name": "E-mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2440,
+        120
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "skinlensMailpit1",
+          "name": "Mailpit (démonstration)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Événement de Django": {
+      "main": [
+        [
+          {
+            "node": "Signature attendue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature attendue": {
+      "main": [
+        [
+          {
+            "node": "Signature valide ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature valide ?": {
+      "main": [
+        [
+          {
+            "node": "Lire l’événement",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rejeter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire l’événement": {
+      "main": [
+        [
+          {
+            "node": "Étape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Étape": {
+      "main": [
+        [
+          {
+            "node": "Analyser",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Affecter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message à envoyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyser": {
+      "main": [
+        [
+          {
+            "node": "Modèle en panne ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modèle en panne ?": {
+      "main": [
+        [
+          {
+            "node": "Attendre 1 min",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attendre 1 min": {
+      "main": [
+        [
+          {
+            "node": "Nouvel essai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Affecter": {
+      "main": [
+        [
+          {
+            "node": "Prioritaire ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prioritaire ?": {
+      "main": [
+        [
+          {
+            "node": "Message au praticien",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message au praticien": {
+      "main": [
+        [
+          {
+            "node": "Message à envoyer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message à envoyer": {
+      "main": [
+        [
+          {
+            "node": "Réserver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réserver": {
+      "main": [
+        [
+          {
+            "node": "Pas encore parti ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pas encore parti ?": {
+      "main": [
+        [
+          {
+            "node": "E-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -1,0 +1,37 @@
+groups:
+  - name: skinlens
+    rules:
+      - alert: ServiceIndisponible
+        expr: up{job=~"django|inference|n8n"} == 0
+        for: 1m
+        labels: { gravite: critique }
+        annotations:
+          resume: "{{ $labels.service }} ne répond plus"
+          detail: "Prometheus n'arrive plus à joindre {{ $labels.instance }} depuis 1 min."
+
+      - alert: ErreursServeur
+        expr: |
+          sum(rate(django_http_responses_total_by_status_total{status=~"5.."}[5m]))
+            / sum(rate(django_http_responses_total_by_status_total[5m])) > 0.05
+        for: 5m
+        labels: { gravite: critique }
+        annotations:
+          resume: "Plus de 5 % d'erreurs serveur ({{ $value | humanizePercentage }})"
+          detail: "Consulter les journaux de Django."
+
+      - alert: InferenceLente
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(skinlens_inference_duree_secondes_bucket[10m]))) > 2
+        for: 10m
+        labels: { gravite: attention }
+        annotations:
+          resume: "Le modèle met plus de 2 s par image (p95 : {{ $value | humanizeDuration }})"
+          detail: "Machine surchargée ou modèle trop lourd pour le processeur."
+
+      - alert: AnalysesHorsDelai
+        expr: skinlens_file_hors_delai > 0
+        for: 10m
+        labels: { gravite: attention }
+        annotations:
+          resume: "{{ $value }} analyse(s) sans avis depuis plus de 48 h"
+          detail: "n8n a prévenu l'administrateur avec les praticiens les moins chargés."

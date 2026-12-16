@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  statique:
+    name: Lint et SAST
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Ruff (style et défauts)
+        run: |
+          (cd backend && ruff check .)
+          ruff check --config backend/pyproject.toml inference ml perf
+      - name: Bandit (SAST, échec dès une alerte Medium)
+        run: bandit -r backend inference ml -x "*/migrations/*,*/test_*.py,*/conftest.py" -ll
+      - name: radon (complexité, échec au rang C)
+        run: |
+          radon cc backend inference ml -n C -e "*/migrations/*,*/test_*.py" > complexite.txt
+          cat complexite.txt
+          test ! -s complexite.txt
+
+  backend:
+    name: Tests backend
+    needs: statique
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: skinlens
+          POSTGRES_USER: skinlens
+          POSTGRES_PASSWORD: skinlens-ci
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: cle-de-ci-uniquement
+      DJANGO_DEBUG: 'False'
+      DJANGO_ALLOWED_HOSTS: localhost
+      DATABASE_URL: postgres://skinlens:skinlens-ci@localhost:5432/skinlens
+      CLERK_ISSUER: https://exemple.clerk.accounts.dev
+      CLERK_AUTHORIZED_PARTIES: http://localhost:5173
+      CLERK_SECRET_KEY: sk_test_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Migrations à jour
+        working-directory: backend
+        run: python manage.py makemigrations --check --dry-run
+      - name: pytest avec couverture (seuil 70 %)
+        working-directory: backend
+        run: pytest --cov --cov-fail-under=70 --junitxml=backend-junit.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rapports-backend
+          path: backend/backend-junit.xml
+
+  inference:
+    name: Tests du service d'inférence
+    needs: statique
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r inference/requirements-dev.txt
+      - working-directory: inference
+        run: pytest
+
+  frontend:
+    name: Lint et tests frontend
+    needs: statique
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - working-directory: frontend
+        run: npm ci
+      - working-directory: frontend
+        run: npm run lint
+      - working-directory: frontend
+        run: npm test
+      - working-directory: frontend
+        run: npm run build
+
+  dependances:
+    name: SCA (failles connues des dépendances)
+    needs: [backend, inference, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pip-audit
+      - run: pip-audit -r backend/requirements.txt -r inference/requirements.txt
+      - working-directory: frontend
+        run: npm audit --audit-level=moderate

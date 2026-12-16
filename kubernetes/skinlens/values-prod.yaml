@@ -1,0 +1,14 @@
+replicas:
+  backend: 2
+  frontend: 2
+
+inference:
+  min: 2
+  max: 5
+
+stockage:
+  base: 10Gi
+  images: 20Gi
+
+config:
+  hotesInternes: ""

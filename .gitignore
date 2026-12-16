@@ -1,0 +1,38 @@
+# Environnements et dépendances
+.venv*/
+node_modules/
+__pycache__/
+
+# Secrets et réglages locaux
+.env
+.env.local
+supervision/jeton-metriques
+kubernetes/valeurs-secretes.yaml
+kubernetes/certificats/
+
+# Données et fichiers générés
+*.sqlite3
+media/
+dist/
+backend/staticfiles/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+e2e/resultats/
+
+# Modèles : les poids restent hors du dépôt, les mesures sont publiées
+*.onnx
+mlflow.db
+mlruns/
+ml/artefacts/
+inference/artefacts/
+inference/modeles/*/*
+!inference/modeles/*/rapport.json
+
+# Éditeur
+.vscode/
+
+# Documentation : gardée en local, seul le README principal est publié
+/docs/
+/*/README.md

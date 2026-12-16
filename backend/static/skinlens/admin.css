@@ -1,0 +1,77 @@
+/* Administration Django (Jazzmin 3, AdminLTE 4) aux couleurs de SkinLens : ivoire, cuivre, ambre.
+   Le rouge reste réservé aux erreurs et aux suppressions. */
+:root {
+  --skinlens-cuivre: #8b4a1f;
+  --skinlens-cuivre-fonce: #6f3a17;
+  --skinlens-ambre: #d4973a;
+  --skinlens-ivoire: #fbf8f3;
+  --skinlens-sable: #f3ece2;
+  --skinlens-brun-nuit: #2e211b;
+  --bs-primary: #8b4a1f;
+  --bs-primary-rgb: 139, 74, 31;
+  --bs-link-color: #8b4a1f;
+  --bs-link-color-rgb: 139, 74, 31;
+  --bs-link-hover-color: #6f3a17;
+}
+
+body,
+.app-main,
+.app-content {
+  background-color: var(--skinlens-ivoire) !important;
+}
+
+/* Barre latérale : brun nuit, comme le mode « Verre sombre » de l'espace web. */
+#jazzy-sidebar,
+#jazzy-sidebar .sidebar-brand,
+#jazzy-sidebar .sidebar-wrapper {
+  background-color: var(--skinlens-brun-nuit) !important;
+}
+
+#jazzy-sidebar .sidebar-brand {
+  border-bottom: 1px solid rgb(255 255 255 / 0.08) !important;
+}
+
+#jazzy-sidebar .nav-link.active {
+  background-color: var(--skinlens-cuivre) !important;
+  color: #fff !important;
+}
+
+#jazzy-sidebar .nav-link:not(.active):hover {
+  background-color: rgb(255 255 255 / 0.06) !important;
+}
+
+#jazzy-sidebar .nav-header {
+  color: var(--skinlens-ambre) !important;
+  letter-spacing: 0.06em;
+}
+
+.btn-primary,
+.page-item.active .page-link {
+  --bs-btn-bg: var(--skinlens-cuivre);
+  --bs-btn-border-color: var(--skinlens-cuivre);
+  --bs-btn-hover-bg: var(--skinlens-cuivre-fonce);
+  --bs-btn-hover-border-color: var(--skinlens-cuivre-fonce);
+  --bs-btn-active-bg: var(--skinlens-cuivre-fonce);
+  background-color: var(--skinlens-cuivre) !important;
+  border-color: var(--skinlens-cuivre) !important;
+}
+
+.card {
+  border-top: 3px solid var(--skinlens-ambre);
+  box-shadow: 0 1px 2px rgb(46 33 27 / 0.08);
+}
+
+.app-header {
+  background-color: #fff !important;
+  border-bottom: 1px solid var(--skinlens-sable) !important;
+}
+
+.login-page {
+  background: linear-gradient(160deg, var(--skinlens-ivoire), var(--skinlens-sable)) !important;
+}
+
+.login-logo,
+.login-logo a {
+  color: var(--skinlens-cuivre) !important;
+  font-weight: 600;
+}

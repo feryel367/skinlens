@@ -1,0 +1,40 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+addopts = "--strict-markers"
+markers = [
+    "unitaire: logique isolée, sans base de données",
+    "integration: plusieurs composants ensemble",
+    "api: codes HTTP et contenu des réponses",
+]
+# staticfiles/ n'existe qu'après collectstatic (image Docker) : WhiteNoise le signale en test.
+filterwarnings = ["ignore:No directory at:UserWarning"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["migrations", "*.md"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.coverage.run]
+branch = true
+source = ["."]
+# On mesure le code de l'application, pas les tests ni le code généré.
+omit = [
+    "*/test_*.py",
+    "*/conftest.py",
+    "conftest.py",
+    "*/migrations/*",
+    ".venv_skinlens/*",
+    "manage.py",
+    "config/asgi.py",
+    "config/wsgi.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

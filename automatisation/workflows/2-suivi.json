@@ -1,0 +1,391 @@
+{
+  "id": "skinlensSuivi001",
+  "name": "SkinLens · 2. Suivi des délais",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 2. Suivi (toutes les 10 min)\n**Analyses bloquées** (modèle en panne) : nouvel essai.\n**E-mails planifiés**, calculés par Django : rappel au praticien à 24 h sans avis, escalade à l’administrateur à 48 h, message non lu depuis 15 min (sans son contenu).",
+        "height": 180,
+        "width": 700
+      },
+      "id": "c683d524-e01e-459a-9a38-4362d14eb17f",
+      "name": "Note 938e62",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "34f4cc89-0772-43d4-8f8f-92cc026251dc",
+      "name": "Toutes les 10 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2e4d22d5-91ec-4da0-bad8-de0e976de33f",
+      "name": "Lancer maintenant",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/a-faire/bloquee/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "6db75264-2d3b-453b-90c2-684bcd18154a",
+      "name": "Analyses bloquées",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.elements",
+        "options": {}
+      },
+      "id": "16d86326-73a6-47a0-8964-cdb8ad3c4eeb",
+      "name": "Une par une",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        460,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/analyses/{{ $json.analyse }}/analyser/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "34248582-a490-443c-8a8f-f0dad7501070",
+      "name": "Relancer",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/a-faire/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        }
+      },
+      "id": "27446b95-aacc-48ee-a786-9e6de5255258",
+      "name": "E-mails planifiés",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "body.elements",
+        "options": {}
+      },
+      "id": "f381a3f9-1386-4c7b-90e6-815e95bcd772",
+      "name": "Un par un",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        460,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SKINLENS_API }}/api/automatisation/notifications/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SKINLENS_SECRET }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 15000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ type: $json.type, cle: $json.cle, destinataires: $json.destinataires, sujet: $json.sujet }) }}"
+      },
+      "id": "06a0f79c-8ea1-4ec0-b8e9-95540ba4bd5f",
+      "name": "Réserver",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "3b4b3680-50a7-4ed2-83bb-d0f4bd194bd4",
+              "leftValue": "={{ $json.statusCode }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 201
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d59ffaf4-f299-4e54-8ed5-aa2ac6585734",
+      "name": "Pas encore parti ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        900,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "SkinLens <notifications@skinlens.tn>",
+        "toEmail": "={{ $('Un par un').item.json.destinataires.join(', ') }}",
+        "subject": "={{ $('Un par un').item.json.sujet }}",
+        "emailFormat": "text",
+        "text": "={{ $('Un par un').item.json.texte }}\n\n{{ $('Un par un').item.json.lien }}\n\n-- \nSkinLens, aide au triage des lésions cutanées. Message automatique.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "bbfed26d-9024-4f2e-972c-4a166140bde2",
+      "name": "E-mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        120
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "skinlensMailpit1",
+          "name": "Mailpit (démonstration)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Toutes les 10 min": {
+      "main": [
+        [
+          {
+            "node": "Analyses bloquées",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "E-mails planifiés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyses bloquées": {
+      "main": [
+        [
+          {
+            "node": "Une par une",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Une par une",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Une par une": {
+      "main": [
+        [
+          {
+            "node": "Relancer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Relancer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "E-mails planifiés": {
+      "main": [
+        [
+          {
+            "node": "Un par un",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Un par un",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lancer maintenant": {
+      "main": [
+        [
+          {
+            "node": "Analyses bloquées",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "E-mails planifiés",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Un par un": {
+      "main": [
+        [
+          {
+            "node": "Réserver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Réserver": {
+      "main": [
+        [
+          {
+            "node": "Pas encore parti ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pas encore parti ?": {
+      "main": [
+        [
+          {
+            "node": "E-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "tags": []
+}

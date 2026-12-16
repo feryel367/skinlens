@@ -1,0 +1,40 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 12m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [{{ .Values.hote }}, {{ .Values.hoteGrafana }}]
+      secretName: {{ .Release.Name }}-tls
+  rules:
+    - host: {{ .Values.hote }}
+      http:
+        paths:
+          {{- range list "/api" "/ws" "/admin" "/static" }}
+          - path: {{ . }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $.Release.Name }}-backend
+                port: { number: 8000 }
+          {{- end }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-frontend
+                port: { number: 80 }
+    {{- if .Values.supervision.active }}
+    - host: {{ .Values.hoteGrafana }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-grafana
+                port: { number: 3000 }
+    {{- end }}

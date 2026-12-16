@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+data:
+  DJANGO_DEBUG: "False"
+  DJANGO_ALLOWED_HOSTS: "{{ .Values.hote }},{{ .Release.Name }}-backend,localhost{{ with .Values.config.hotesInternes }},{{ . }}{{ end }}"
+  DJANGO_CSRF_TRUSTED_ORIGINS: "https://{{ .Values.hote }}"
+  URL_FRONTEND: "https://{{ .Values.hote }}"
+  INFERENCE_URL: "http://{{ .Release.Name }}-inference:8001"
+  REDIS_URL: "redis://{{ .Release.Name }}-redis:6379/0"
+  SEUIL_CONFIANCE: {{ .Values.config.seuilConfiance | quote }}
+  ORCHESTRATION_N8N: {{ .Values.config.orchestrationN8n | quote }}
+  N8N_WEBHOOK_URL: {{ .Values.config.n8nWebhook | quote }}
+  CLERK_ISSUER: {{ .Values.config.clerkIssuer | quote }}
+  CLERK_AUTHORIZED_PARTIES: {{ .Values.config.clerkAutorises | quote }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-secrets
+type: Opaque
+data:
+  DJANGO_SECRET_KEY: {{ .Values.secrets.djangoSecretKey | b64enc }}
+  CLERK_SECRET_KEY: {{ .Values.secrets.clerkSecretKey | b64enc }}
+  AUTOMATISATION_SECRET: {{ .Values.secrets.automatisationSecret | b64enc }}
+  METRIQUES_JETON: {{ .Values.secrets.metriquesJeton | b64enc }}
+  POSTGRES_PASSWORD: {{ .Values.secrets.postgresMotDePasse | b64enc }}
+  DATABASE_URL: {{ printf "postgres://skinlens:%s@%s-postgres:5432/skinlens" .Values.secrets.postgresMotDePasse .Release.Name | b64enc }}
+  GF_SECURITY_ADMIN_PASSWORD: {{ .Values.secrets.grafanaMotDePasse | b64enc }}

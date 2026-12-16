@@ -1,0 +1,620 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "skinlens";
+  default: true;
+  color-scheme: light;
+  --color-base-100: oklch(97% 0.012 75);
+  --color-base-200: oklch(93% 0.018 70);
+  --color-base-300: oklch(87% 0.025 65);
+  --color-base-content: oklch(24% 0.035 30);
+  --color-primary: oklch(37% 0.11 28);
+  --color-primary-content: oklch(97% 0.012 75);
+  --color-secondary: oklch(58% 0.09 55);
+  --color-secondary-content: oklch(98% 0.01 75);
+  --color-accent: oklch(72% 0.13 65);
+  --color-accent-content: oklch(24% 0.035 30);
+  --color-neutral: oklch(26% 0.03 30);
+  --color-neutral-content: oklch(95% 0.012 75);
+  --color-info: oklch(55% 0.07 235);
+  --color-info-content: oklch(98% 0.01 235);
+  --color-success: oklch(55% 0.1 150);
+  --color-success-content: oklch(98% 0.01 150);
+  --color-warning: oklch(75% 0.13 75);
+  --color-warning-content: oklch(25% 0.04 70);
+  --color-error: oklch(52% 0.18 25);
+  --color-error-content: oklch(98% 0.01 25);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Espace connecté : la palette de l'accueil (ivoire, cuivre, ambre), dense comme un logiciel
+   clinique. Le cuivre est tiré vers l'orange pour ne jamais se confondre avec le rouge,
+   réservé aux alertes (lésion maligne, hors délai, erreur). */
+@plugin "daisyui/theme" {
+  name: "clinique";
+  color-scheme: light;
+  --color-base-100: oklch(99.3% 0.005 75);
+  --color-base-200: oklch(96.6% 0.012 75);
+  --color-base-300: oklch(90.5% 0.02 70);
+  --color-base-content: oklch(27% 0.035 40);
+  --color-primary: oklch(47% 0.11 50);
+  --color-primary-content: oklch(99% 0.005 75);
+  --color-secondary: oklch(54% 0.04 55);
+  --color-secondary-content: oklch(99% 0.005 75);
+  --color-accent: oklch(70% 0.13 72);
+  --color-accent-content: oklch(25% 0.04 50);
+  --color-neutral: oklch(28% 0.03 45);
+  --color-neutral-content: oklch(96.5% 0.01 75);
+  --color-info: oklch(55% 0.09 235);
+  --color-info-content: oklch(99% 0 0);
+  --color-success: oklch(52% 0.11 150);
+  --color-success-content: oklch(99% 0 0);
+  --color-warning: oklch(77% 0.14 80);
+  --color-warning-content: oklch(27% 0.05 60);
+  --color-error: oklch(53% 0.21 26);
+  --color-error-content: oklch(99% 0 0);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Option « Verre sombre » de l'espace connecté : mêmes teintes, éclaircies pour garder le contraste
+   sur fond brun nuit. Les cartes deviennent des plaques de verre dépoli. */
+@plugin "daisyui/theme" {
+  name: "clinique-sombre";
+  color-scheme: dark;
+  --color-base-100: oklch(27% 0.02 50);
+  --color-base-200: oklch(22.5% 0.018 50);
+  --color-base-300: oklch(37% 0.025 50);
+  --color-base-content: oklch(94.5% 0.012 75);
+  --color-primary: oklch(75% 0.12 60);
+  --color-primary-content: oklch(22% 0.03 45);
+  --color-secondary: oklch(76% 0.035 60);
+  --color-secondary-content: oklch(22% 0.03 45);
+  --color-accent: oklch(81% 0.13 80);
+  --color-accent-content: oklch(22% 0.03 45);
+  --color-neutral: oklch(18% 0.02 45);
+  --color-neutral-content: oklch(96% 0.01 75);
+  --color-info: oklch(76% 0.09 235);
+  --color-info-content: oklch(20% 0.03 235);
+  --color-success: oklch(77% 0.14 150);
+  --color-success-content: oklch(20% 0.04 150);
+  --color-warning: oklch(84% 0.14 85);
+  --color-warning-content: oklch(25% 0.05 70);
+  --color-error: oklch(72% 0.18 25);
+  --color-error-content: oklch(20% 0.04 25);
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-titre: "Fraunces Variable", ui-serif, serif;
+}
+
+/* ---------- La lentille : le fil conducteur visuel de l'application ---------- */
+.peau {
+  position: fixed;
+  inset: 0;
+  background: url("./assets/peau.svg") 67% 50% / cover;
+}
+
+/* Placé sous la lentille : elle passe au-dessus du texte comme sur la peau. */
+.accueil-titre {
+  position: fixed;
+  top: 6rem;
+  left: 1.5rem;
+  color: var(--color-base-content);
+}
+
+.accueil-titre > * {
+  animation: monter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--rang, 0) * 90ms + 150ms);
+}
+
+@media (min-width: 1024px) {
+  .accueil-titre {
+    top: 50%;
+    left: clamp(2rem, 8vw, 8rem);
+    translate: 0 -50%;
+  }
+}
+
+.lentille {
+  --diametre: min(52vmin, 460px);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--diametre);
+  height: var(--diametre);
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+  view-transition-name: lentille;
+  box-shadow:
+    0 0 0 1px oklch(24% 0.035 30 / 0.5),
+    0 30px 70px -12px oklch(24% 0.05 30 / 0.55);
+}
+
+.lentille-vue {
+  width: 170vw;
+  height: 170vh;
+  background: url("./assets/derme.svg") 67% 50% / cover;
+  will-change: transform;
+}
+
+.graduations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: oklch(97% 0.012 75 / 0.75);
+}
+
+.ouverture {
+  position: fixed;
+  bottom: clamp(1.5rem, 6vh, 3.5rem);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-left: -2.25rem;
+  border-radius: 50%;
+  color: var(--color-primary-content);
+  background: var(--color-primary);
+  transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  view-transition-name: ouverture;
+}
+
+.ouverture:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 10px;
+}
+
+.ouverture:hover {
+  scale: 1.14;
+}
+
+.ouverture::after {
+  position: absolute;
+  inset: -0.5rem;
+  border: 1px solid oklch(37% 0.11 28 / 0.55);
+  border-radius: 50%;
+  content: "";
+  animation: respire 3.2s ease-in-out infinite;
+}
+
+@keyframes respire {
+  50% {
+    opacity: 0.25;
+    scale: 1.18;
+  }
+}
+
+/* ---------- Pages d'authentification ---------- */
+.auth {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--color-base-100);
+}
+
+.auth-lentille {
+  position: fixed;
+  top: -46vw;
+  left: 50%;
+  width: 92vw;
+  height: 92vw;
+  margin-left: -46vw;
+  overflow: hidden;
+  border-radius: 50%;
+  background: url("./assets/derme.svg") 66% 47% / 320% auto;
+  view-transition-name: lentille;
+}
+
+.auth-panneau {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: calc(46vw + 1.5rem) 1.5rem 2rem;
+}
+
+@media (min-width: 1024px) {
+  .auth-lentille {
+    top: 50%;
+    left: 0;
+    width: 128vmin;
+    height: 128vmin;
+    margin-top: -64vmin;
+    margin-left: -46vmin;
+  }
+
+  .auth[data-mode="inscription"] .auth-lentille {
+    left: 100%;
+    margin-left: -82vmin;
+  }
+
+  .auth-panneau {
+    width: 50%;
+    margin-left: 50%;
+    padding: 2.5rem clamp(2rem, 7vw, 7rem);
+  }
+
+  .auth[data-mode="inscription"] .auth-panneau {
+    margin-left: 0;
+  }
+}
+
+.formulaire {
+  view-transition-name: formulaire;
+}
+
+.formulaire > form > *,
+.formulaire > header > * {
+  animation: monter 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--rang, 0) * 55ms + 120ms);
+}
+
+@keyframes monter {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+.champ {
+  width: 100%;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.champ:focus,
+.champ:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 1px 0 var(--color-primary);
+  outline: none;
+}
+
+/* Accessibilité (WCAG AA, contraste 4,5:1) : les en-têtes de tableau de daisyUI sont trop pâles. */
+:is([data-theme="clinique"], [data-theme="clinique-sombre"]) .table :where(thead, tfoot) {
+  color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
+}
+
+/* Dans l'espace clinique, les champs sont des cases classiques. */
+:is([data-theme="clinique"], [data-theme="clinique-sombre"]) .champ {
+  border-width: 1px;
+  border-radius: var(--radius-field);
+  background: var(--color-base-100);
+  padding-inline: 0.75rem;
+}
+
+:is([data-theme="clinique"], [data-theme="clinique-sombre"]) .champ:focus,
+:is([data-theme="clinique"], [data-theme="clinique-sombre"]) .champ:focus-within {
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+/* ---------- Images : même cercle que la lentille ---------- */
+.vignette {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 1px oklch(24% 0.035 30 / 0.5),
+    0 10px 24px -10px oklch(24% 0.05 30 / 0.55);
+}
+
+[data-theme="clinique"] .vignette {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--radius-box);
+  box-shadow: 0 0 0 1px var(--color-base-300);
+}
+
+.vignette-grande,
+[data-theme="clinique"] .vignette-grande {
+  width: 13rem;
+  height: 13rem;
+}
+
+/* ---------- Transitions entre pages (View Transitions, natif du navigateur) ---------- */
+::view-transition-group(lentille) {
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1);
+}
+
+::view-transition-old(lentille),
+::view-transition-new(lentille) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(formulaire) {
+  animation: 0.22s ease-in both disparaitre;
+}
+
+::view-transition-new(formulaire) {
+  animation: 0.4s 0.3s ease-out both apparaitre;
+}
+
+@keyframes disparaitre {
+  to {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+@keyframes apparaitre {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+
+/* ---------- Tableaux de bord : fond argent et mouvement ---------- */
+.fond-argent {
+  background:
+    radial-gradient(ellipse 80% 50% at 15% 0%, oklch(99.6% 0.006 80 / 0.9), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, oklch(90% 0.03 65 / 0.6), transparent 70%),
+    linear-gradient(160deg, oklch(97.2% 0.012 78), oklch(93.6% 0.02 70) 55%, oklch(95.6% 0.015 75));
+}
+
+/* Reflet métallique des bandeaux sombres. */
+.bandeau-argent {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(135deg, oklch(36% 0.045 45), oklch(25% 0.035 40) 60%, oklch(31% 0.05 55));
+}
+
+.bandeau-argent::before {
+  position: absolute;
+  inset: -50% -20%;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 40%, oklch(100% 0 0 / 0.07) 50%, transparent 60%);
+  content: "";
+  animation: reflet 7s ease-in-out infinite;
+}
+
+@keyframes reflet {
+  from {
+    translate: -60% 0;
+  }
+  to {
+    translate: 60% 0;
+  }
+}
+
+/* Les blocs arrivent l'un après l'autre : --rang fixe l'ordre. */
+.apparait {
+  animation: monter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--rang, 0) * 70ms);
+}
+
+.carte-vivante {
+  transition:
+    translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+
+.carte-vivante:hover {
+  translate: 0 -3px;
+  box-shadow: 0 14px 30px -18px oklch(30% 0.04 255 / 0.45);
+}
+
+/* Une courbe se dévoile de gauche à droite, comme si elle se traçait. */
+.devoile {
+  animation: devoiler 1.2s 0.2s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+@keyframes devoiler {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.pousse {
+  transform-origin: bottom;
+  animation: pousser 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--rang, 0) * 18ms + 150ms);
+}
+
+@keyframes pousser {
+  from {
+    scale: 1 0;
+  }
+}
+
+.etire {
+  transform-origin: left;
+  animation: etirer 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--rang, 0) * 60ms + 200ms);
+}
+
+@keyframes etirer {
+  from {
+    scale: 0 1;
+  }
+}
+
+.estompe {
+  animation: estomper 0.5s ease-out both;
+  animation-delay: calc(var(--rang, 0) * 25ms + 150ms);
+}
+
+@keyframes estomper {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Point qui bat : un halo de sa couleur s'élargit et s'efface (élément nouveau ou à surveiller). */
+.pulsation {
+  animation: battre 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes battre {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+/* Ligne arrivée depuis le dernier rafraîchissement. */
+.nouveau {
+  animation: signaler 2.4s ease-out;
+}
+
+@keyframes signaler {
+  from {
+    background: color-mix(in oklab, var(--color-primary) 18%, transparent);
+  }
+}
+
+/* Flux du parcours : des tirets qui avancent vers l'étape suivante. */
+.flux {
+  stroke-dasharray: 6 8;
+  animation: couler 1.2s linear infinite;
+}
+
+@keyframes couler {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+/* Carrousel : la barre se remplit pendant la durée d'une diapositive. */
+.progression {
+  transform-origin: left;
+  animation: etirer var(--duree, 6s) linear both;
+}
+
+.progression[data-pause="true"] {
+  animation-play-state: paused;
+}
+
+.diapositive {
+  animation: glisser 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.diapositive[data-sens="arriere"] {
+  animation-name: glisser-arriere;
+}
+
+@keyframes glisser {
+  from {
+    opacity: 0;
+    translate: 40px 0;
+  }
+}
+
+@keyframes glisser-arriere {
+  from {
+    opacity: 0;
+    translate: -40px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Verre sombre : fond brun nuit éclairé, cartes en verre dépoli ---------- */
+[data-theme="clinique-sombre"].fond-argent {
+  background:
+    radial-gradient(ellipse 70% 50% at 10% 0%, oklch(42% 0.06 55 / 0.5), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, oklch(38% 0.05 80 / 0.35), transparent 70%),
+    linear-gradient(160deg, oklch(21% 0.02 50), oklch(16% 0.015 45) 60%, oklch(19% 0.02 50));
+}
+
+[data-theme="clinique-sombre"] .bg-base-100 {
+  background-color: color-mix(in oklab, var(--color-base-100) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+
+[data-theme="clinique-sombre"] .bandeau-argent {
+  box-shadow: inset 0 0 0 1px oklch(100% 0 0 / 0.08);
+}
+
+/* Barre latérale : verre clair sur le fond argent, verre sombre sinon. */
+.barre-laterale {
+  background-color: color-mix(in oklab, var(--color-base-100) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+
+/* Matrice de confusion en sombre : teinte foncée, pour le contraste du texte clair. */
+.case-matrice {
+  --echelle-matrice: 1;
+  background: color-mix(in oklab, var(--color-primary) calc(var(--part, 0) * var(--echelle-matrice) * 1%), var(--color-base-100));
+}
+
+[data-theme="clinique-sombre"] .case-matrice {
+  --echelle-matrice: 0.45;
+}
+
+/* La barre de progression du carrousel n'est pas un mouvement de contenu : elle reste visible
+   avec les animations réduites, pour dire quand la diapositive va changer. */
+@media (prefers-reduced-motion: reduce) {
+  .progression {
+    animation: etirer var(--duree, 6s) linear both !important;
+  }
+}
+
+/* Liste déroulante ouverte : toujours opaque. */
+:is([data-theme="clinique"], [data-theme="clinique-sombre"]) select::picker(select) {
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  border: 1px solid var(--color-base-300);
+}
+
+[data-theme="clinique-sombre"] select option {
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+}

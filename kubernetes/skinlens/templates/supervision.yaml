@@ -1,0 +1,226 @@
+{{- if .Values.supervision.active }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-prometheus
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+    rule_files: [/etc/prometheus/regles.yml]
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: ["{{ .Release.Name }}-alertmanager:9093"]
+    scrape_configs:
+      - job_name: django
+        authorization: { type: Bearer, credentials_file: /etc/jeton/METRIQUES_JETON }
+        static_configs:
+          - targets: ["{{ .Release.Name }}-backend:8000"]
+            labels: { service: "API Django" }
+      - job_name: inference
+        authorization: { type: Bearer, credentials_file: /etc/jeton/METRIQUES_JETON }
+        static_configs:
+          - targets: ["{{ .Release.Name }}-inference:8001"]
+            labels: { service: "Modèle IA" }
+      - job_name: n8n
+        static_configs:
+          - targets: ["{{ .Values.supervision.cibleN8n }}"]
+            labels: { service: "Automatisation n8n" }
+      - job_name: prometheus
+        static_configs:
+          - targets: ["localhost:9090"]
+            labels: { service: "Prometheus" }
+  regles.yml: |
+{{ .Values.supervision.regles | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-alertmanager
+data:
+  alertmanager.yml: |
+    global:
+      smtp_smarthost: {{ .Values.supervision.smtp }}
+      smtp_from: "SkinLens supervision <supervision@skinlens.tn>"
+      smtp_require_tls: false
+    route:
+      receiver: exploitation
+      group_by: [alertname]
+      group_wait: 30s
+      repeat_interval: 4h
+    receivers:
+      - name: exploitation
+        email_configs:
+          - to: exploitation@skinlens.tn
+            send_resolved: true
+            headers:
+              Subject: '[SkinLens] {{ "{{" }} if eq .Status "firing" {{ "}}" }}Alerte{{ "{{" }} else {{ "}}" }}Résolu{{ "{{" }} end {{ "}}" }} : {{ "{{" }} .CommonAnnotations.resume {{ "}}" }}'
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-grafana
+data:
+  source.yml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        url: http://{{ .Release.Name }}-prometheus:9090
+        isDefault: true
+        editable: false
+  tableaux.yml: |
+    apiVersion: 1
+    providers:
+      - name: SkinLens
+        type: file
+        options: { path: /var/lib/grafana/tableaux }
+  skinlens.json: |
+{{ .Values.supervision.tableau | indent 4 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-prometheus
+spec:
+  selector:
+    matchLabels: { app: {{ .Release.Name }}-prometheus }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }}-prometheus }
+      annotations:
+        checksum/config: {{ .Values.supervision.regles | sha256sum }}
+    spec:
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.15.1
+          args: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.retention.time=7d]
+          ports:
+            - containerPort: 9090
+          readinessProbe:
+            httpGet: { path: /-/ready, port: 9090 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/prometheus }
+            - { name: jeton, mountPath: /etc/jeton }
+      volumes:
+        - name: config
+          configMap: { name: {{ .Release.Name }}-prometheus }
+        - name: jeton
+          secret:
+            secretName: {{ .Release.Name }}-secrets
+            items: [{ key: METRIQUES_JETON, path: METRIQUES_JETON }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-prometheus
+spec:
+  selector: { app: {{ .Release.Name }}-prometheus }
+  ports:
+    - port: 9090
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-alertmanager
+spec:
+  selector:
+    matchLabels: { app: {{ .Release.Name }}-alertmanager }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }}-alertmanager }
+    spec:
+      containers:
+        - name: alertmanager
+          image: prom/alertmanager:v0.34.2
+          args: [--config.file=/etc/alertmanager/alertmanager.yml]
+          ports:
+            - containerPort: 9093
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 128Mi }
+          volumeMounts:
+            - { name: config, mountPath: /etc/alertmanager }
+      volumes:
+        - name: config
+          configMap: { name: {{ .Release.Name }}-alertmanager }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-alertmanager
+spec:
+  selector: { app: {{ .Release.Name }}-alertmanager }
+  ports:
+    - port: 9093
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-grafana
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: {{ .Values.stockage.grafana }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-grafana
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: {{ .Release.Name }}-grafana }
+  template:
+    metadata:
+      labels: { app: {{ .Release.Name }}-grafana }
+    spec:
+      securityContext:
+        fsGroup: 472
+      containers:
+        - name: grafana
+          image: grafana/grafana:13.2.6
+          env:
+            - { name: GF_SECURITY_ADMIN_USER, value: admin }
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ .Release.Name }}-secrets, key: GF_SECURITY_ADMIN_PASSWORD }
+            - { name: GF_USERS_ALLOW_SIGN_UP, value: "false" }
+            - { name: GF_DEFAULT_LOCALE, value: fr-FR }
+            - { name: GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH, value: /var/lib/grafana/tableaux/skinlens.json }
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 768Mi }
+          volumeMounts:
+            - { name: donnees, mountPath: /var/lib/grafana }
+            - { name: config, mountPath: /etc/grafana/provisioning/datasources/source.yml, subPath: source.yml }
+            - { name: config, mountPath: /etc/grafana/provisioning/dashboards/tableaux.yml, subPath: tableaux.yml }
+            - { name: config, mountPath: /var/lib/grafana/tableaux/skinlens.json, subPath: skinlens.json }
+      volumes:
+        - name: donnees
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-grafana
+        - name: config
+          configMap: { name: {{ .Release.Name }}-grafana }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-grafana
+spec:
+  selector: { app: {{ .Release.Name }}-grafana }
+  ports:
+    - port: 3000
+{{- end }}

@@ -1,0 +1,5 @@
+.env
+.venv_inference/
+**/__pycache__/
+.pytest_cache/
+artefacts/

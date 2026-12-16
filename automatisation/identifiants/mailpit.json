@@ -1,0 +1,15 @@
+[
+  {
+    "id": "skinlensMailpit1",
+    "name": "Mailpit (démonstration)",
+    "type": "smtp",
+    "data": {
+      "user": "",
+      "password": "",
+      "host": "mailpit",
+      "port": 1025,
+      "secure": false,
+      "disableStartTls": true
+    }
+  }
+]

@@ -1,0 +1,21 @@
+Django==6.1.4
+djangorestframework==3.18.3
+django-environ==0.14.0
+psycopg[binary]==3.3.6
+PyJWT[crypto]==2.15.1
+requests==2.34.2
+pillow==13.0.0
+pillow-heif==1.8.1
+djangorestframework-simplejwt==5.5.1
+argon2-cffi==25.1.0
+django-jazzmin==3.0.5
+reportlab==5.1.0
+# Métriques HTTP mesurées par config/mesure_http.py (django-prometheus 2.5.0 refuse Django 6.1).
+prometheus-client==0.26.0
+channels==4.3.2
+channels-redis==4.3.0
+# redis-py 8 casse channels-redis 4.3 (les WebSocket tombent toutes les 5 s) : garder la 5.x.
+redis==5.2.1
+daphne==4.2.3
+# Fichiers statiques de l'admin servis par Django lui-même en production (pas de nginx devant).
+whitenoise==6.12.0

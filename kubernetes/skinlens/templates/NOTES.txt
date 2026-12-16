@@ -1,0 +1,13 @@
+SkinLens {{ .Chart.AppVersion | default .Chart.Version }} installé dans le namespace {{ .Release.Namespace }} (révision {{ .Release.Revision }}).
+
+État :       kubectl -n {{ .Release.Namespace }} get pods,svc,ingress,hpa,pvc
+Diagnostic : bash kubernetes/verifier.sh
+
+Accès (laisser la commande ouverte) :
+  kubectl -n ingress-nginx port-forward svc/ingress-nginx-controller 443:443
+  hosts : 127.0.0.1 {{ .Values.hote }} {{ .Values.hoteGrafana }}
+  https://{{ .Values.hote }}          application
+  https://{{ .Values.hote }}/admin/   administration Django
+  https://{{ .Values.hoteGrafana }}   Grafana (admin / mot de passe du secret)
+
+Retour arrière : helm rollback {{ .Release.Name }} -n {{ .Release.Namespace }}

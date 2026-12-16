@@ -1,0 +1,41 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - regles.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: django
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/jeton-metriques
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+        labels: { service: "API Django" }
+
+  - job_name: inference
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/jeton-metriques
+    static_configs:
+      - targets: ["host.docker.internal:8001"]
+        labels: { service: "Modèle IA" }
+
+  - job_name: n8n
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["host.docker.internal:5678"]
+        labels: { service: "Automatisation n8n" }
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels: { service: "Prometheus" }

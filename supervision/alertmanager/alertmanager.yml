@@ -1,0 +1,25 @@
+global:
+  smtp_smarthost: host.docker.internal:1025
+  smtp_from: "SkinLens supervision <supervision@skinlens.tn>"
+  smtp_require_tls: false
+
+route:
+  receiver: exploitation
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: exploitation
+    email_configs:
+      - to: exploitation@skinlens.tn
+        send_resolved: true
+        headers:
+          Subject: '[SkinLens] {{ if eq .Status "firing" }}Alerte{{ else }}Résolu{{ end }} : {{ .CommonAnnotations.resume }}'
+        text: |
+          {{ range .Alerts }}{{ .Annotations.resume }}
+          {{ .Annotations.detail }}
+          Gravité : {{ .Labels.gravite }} · depuis {{ .StartsAt.Local.Format "02/01/2006 15:04" }}
+
+          {{ end }}Grafana : http://localhost:3000

@@ -1,0 +1,12 @@
+{
+  "name": "skinlens-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node parcours.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0",
+    "playwright-core": "^1.65.0"
+  }
+}

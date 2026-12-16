@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <filter id="fond" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="21"/>
+      <feColorMatrix values="0 0 0 0 .86  0 0 0 0 .46  0 0 0 0 .3  1.5 0 0 0 -.55"/>
+    </filter>
+    <filter id="vaisseaux" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="turbulence" baseFrequency=".011" numOctaves="2" seed="14"/>
+      <feColorMatrix values="0 0 0 0 .66  0 0 0 0 .3  0 0 0 0 .26  -40 0 0 0 .9"/>
+    </filter>
+    <filter id="reseau" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="turbulence" baseFrequency=".05" numOctaves="1" seed="9"/>
+      <feColorMatrix values="0 0 0 0 .13  0 0 0 0 .06  0 0 0 0 .05  -11 0 0 0 1.5"/>
+    </filter>
+    <filter id="bord" x="-40%" y="-40%" width="180%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="80"/>
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <filter id="flou" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="22"/></filter>
+    <mask id="contour">
+      <g filter="url(#bord)"><ellipse cx="1040" cy="470" rx="124" ry="102" fill="#fff"/></g>
+    </mask>
+  </defs>
+  <rect width="1600" height="1000" fill="#d99b76"/>
+  <rect width="1600" height="1000" filter="url(#fond)"/>
+  <rect width="1600" height="1000" filter="url(#vaisseaux)" opacity=".45"/>
+  <g mask="url(#contour)">
+    <rect x="800" y="250" width="500" height="440" fill="#8a4f33"/>
+    <rect x="800" y="250" width="500" height="440" filter="url(#reseau)"/>
+    <ellipse cx="1062" cy="452" rx="44" ry="34" fill="#7f93a8" opacity=".62" filter="url(#flou)"/>
+    <g fill="#2b1510">
+      <circle cx="972" cy="430" r="6"/><circle cx="988" cy="402" r="4"/><circle cx="1012" cy="524" r="5"/>
+      <circle cx="1100" cy="520" r="6"/><circle cx="1122" cy="486" r="4"/><circle cx="958" cy="486" r="4"/>
+    </g>
+  </g>
+</svg>
