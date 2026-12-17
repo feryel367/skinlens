@@ -152,9 +152,10 @@ def test_plusieurs_versions_et_choix_explicite(tmp_path, monkeypatch):
     creer_modele(tmp_path / 'v1', version='v1')
     creer_modele(tmp_path / 'v2', version='v2', temperature=3.0)
     monkeypatch.setenv('MODELE_DIR', str(tmp_path))
+    monkeypatch.setenv('MODELE_DEFAUT', 'ensemble')
     with TestClient(service.app) as test_client:
         assert test_client.get('/sante').json()['versions'] == ['ensemble', 'v1', 'v2']
-        assert envoyer(test_client, jpeg()).json()['modele'] == 'ensemble'  # ensemble par défaut
+        assert envoyer(test_client, jpeg()).json()['modele'] == 'ensemble'  # défaut réglé
         assert envoyer_version(test_client, 'v1').json()['modele'] == 'v1'  # retour arrière
         assert envoyer_version(test_client, 'v9').status_code == 404
 
