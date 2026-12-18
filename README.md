@@ -111,9 +111,9 @@ e2e/, perf/       tests de bout en bout et de charge
 - Justesse du diagnostic non mesurée selon le type de peau, faute de données publiques suffisantes.
 - Déploiement vérifié sur un cluster local (minikube), pas chez un hébergeur.
 
-## Crédits
+## Auteure et sources
 
-Réalisé par **Feryel Saadaoui**, ING-5 GLSI, TEK-UP. Encadrant : M. Oussama Mansouri.
+**Feryel Saadaoui**, ING-5 GLSI, TEK-UP.
 
 Données : HAM10000, ISIC 2019, PAD-UFES-20 et SCIN, chacune sous sa propre licence.
 Image de lésion affichée : ISIC_0036026, MILK study team, ISIC Archive, CC BY-NC.
