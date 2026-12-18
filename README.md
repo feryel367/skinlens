@@ -21,8 +21,8 @@ regardé. Un praticien confirme ou corrige chaque résultat.
 |---|---|
 | **Deep learning** | EfficientNet-B0 affiné sur 19 759 images, calibration, seuil dédié au mélanome, détection des images hors domaine, carte d'attention |
 | **Backend** | API Django REST en couches, trois rôles, cycle de vie contrôlé de chaque analyse, messagerie en temps réel (WebSocket), journal d'audit non modifiable |
-| **Sécurité** | Argon2id, JWT de 15 minutes et cookie HttpOnly, accès filtré par propriétaire, limitation de débit, export et suppression des données personnelles |
-| **Qualité** | 423 tests automatisés, 96 % de couverture du backend, parcours de bout en bout, accessibilité (axe-core), SAST, SCA et DAST |
+| **Sécurité** | Protections alignées sur l'[OWASP Top 10](#sécurité--owasp-top-10), Argon2id, JWT de 15 minutes et cookie HttpOnly, accès filtré par propriétaire, limitation de débit, export et suppression des données personnelles |
+| **Qualité** | 423 tests automatisés, 96 % de couverture du backend, parcours de bout en bout, accessibilité (axe-core), SAST (Bandit), SCA (pip-audit, npm audit) et DAST (OWASP ZAP) |
 | **DevOps** | Images Docker, chart Helm, sondes, mise à l'échelle de 1 à 3 pods, retour arrière, Prometheus, Grafana et Alertmanager |
 | **Automatisation** | Deux workflows n8n à événements signés (HMAC) : analyse, affectation au praticien, relances, e-mails envoyés une seule fois |
 
@@ -42,6 +42,25 @@ flowchart LR
     S -.-> N
     S --> G["Grafana et Alertmanager"]
 ```
+
+## Sécurité : OWASP Top 10
+
+Principales protections, classées selon l'édition 2025 :
+
+| Risque | Dans SkinLens |
+|---|---|
+| **A01** Contrôle d'accès | Trois rôles, données filtrées par propriétaire : la ressource d'un autre patient répond 404 |
+| **A02** Configuration | CSP, HSTS en production, cookies `Secure` et `HttpOnly`, conteneurs sans compte root |
+| **A03** Dépendances | `pip-audit` et `npm audit` à chaque push |
+| **A04** Cryptographie | Mots de passe hachés avec Argon2id |
+| **A05** Injection | ORM Django, entrées validées par les serializers |
+| **A07** Authentification | JWT de 15 minutes, limitation de débit, règles de mot de passe |
+| **A08** Intégrité | Événements signés (HMAC-SHA256) entre Django et n8n |
+| **A09** Journalisation et alertes | Journal d'audit non modifiable, alertes Prometheus |
+| **A10** Cas d'erreur | Une entrée invalide donne une erreur 400 générique, sans détail interne |
+
+L'API a été attaquée par **OWASP ZAP** en scan actif authentifié (praticien et patient) : aucune alerte
+de niveau élevé. Le scan a révélé une erreur 500 sur un caractère NUL, corrigée et couverte par un test.
 
 ## Résultats du modèle
 
